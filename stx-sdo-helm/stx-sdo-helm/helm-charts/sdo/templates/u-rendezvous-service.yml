@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rv.deploy
+  labels:
+    app: sdo-rv
+    release: {{ .Release.Name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: RV-Service
+  template:
+    metadata:
+      name: rv.pod 
+      labels:
+        app: RV-Service
+    spec:
+      initContainers:
+      - name: init-redis
+        image: busybox:1.28
+        command: ['sh', '-c', "until nslookup redis.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for redis; sleep 2; done"]
+      containers:
+      - name: u-rendezvous-service
+        image: {{ .Values.images.tags.rv }}
+        imagePullPolicy: IfNotPresent
+        ports:
+         - containerPort: 8000
+         - containerPort: 8001
+        env:
+          - name: RENDEZVOUS_SIGNATUREVERIFICATION
+            value: {{ .Values.env.rv_var.RV_SIGNATUREVERIFICATION | quote }}
+          - name: RENDEZVOUS_OPKEYVERIFICATION
+            value: {{ .Values.env.rv_var.RV_OPKEYVERIFICATION | quote }}
+          - name: RENDEZVOUS_TOTOKENEXPIRATIONTIME
+            value: {{ .Values.env.rv_var.RV_TOTOKENEXPIRATIONTIME | quote }}
+          - name: RENDEZVOUS_OWNERSHIPVOUCHERMAXENTRIES
+            value: {{ .Values.env.rv_var.RV_OWNERSHIPVOUCHERMAXENTRIES | quote }}
+          - name: RENDEZVOUS_WAITSECONDSLIMIT
+            value: {{ .Values.env.rv_var.RV_WAITSECONDSLIMIT | quote }}
+          - name: REDIS_HOST
+            value: {{ .Values.env.rv_var.REDIS_HOST | quote }}
+          - name: REDIS_PORT
+            value: {{ .Values.env.rv_var.REDIS_PORT | quote }}
+          - name: RENDEZVOUS_VERIFICATIONSERVICEHOST
+            value: {{ .Values.env.rv_var.RV_VERIFICATIONSERVICEHOST | quote }}
+          - name: SSL_TRUST_STORE_PASSWORD
+            value: {{ .Values.env.rv_var.SSL_TRUST_STORE_PASSWORD | quote }}
+          - name: SSL_KEY_STORE_PASSWORD
+            value: {{ .Values.env.rv_var.SSL_KEY_STORE_PASSWORD | quote }}
+          - name: http_proxy
+            value:
+          - name: https_proxy
+            value:
+        volumeMounts:
+        - name: sdo-trust-store-config
+          mountPath: /home/sdouser/certs/trustedRootCA.jks
+        - name: sdo-key-store-config
+          mountPath: /home/sdouser/certs/ssl.jks
+
+      volumes:
+      - name: sdo-trust-store-config
+        configMap:
+        hostPath:
+          path: /home/sysadmin/certs/rendezvous-trusterRootCA.jks
+      - name: sdo-key-store-config
+        configMap:
+        hostPath:
+          path: /home/sysadmin/certs/rendezvous-keystore.jks
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rvdeploy-int
+spec:
+  type: NodePort
+  selector:
+    app: RV-Service
+  ports:
+    - name: rendezvous-port
+      port: 8000
+      targetPort: 8000
+    - name: rendezvous-port2
+      port: 8001
+      targetPort: 8001
+      nodePort: 31117

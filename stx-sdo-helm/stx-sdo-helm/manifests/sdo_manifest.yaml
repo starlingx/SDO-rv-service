@@ -1,0 +1,45 @@
+---
+schema: armada/Chart/v1
+metadata:
+  schema: metadata/Document/v1
+  name: sdo
+data:
+  chart_name: sdo
+  release: sdo
+  namespace: stx-sdo
+  source:
+    location: http://172.17.0.1:8080/helm_charts/starlingx/sdo-1.0.0.tgz
+    subpath: sdo
+    type: tar
+    reference: master
+  wait:
+    timeout: 1800
+  install:
+    no_hooks: false
+  upgrade:
+    no_hooks: false
+    pre:
+      delete:
+        - type: job
+          labels:
+            app: sdo
+  dependencies: []
+---
+schema: armada/ChartGroup/v1
+metadata:
+  schema: metadata/Document/v1
+  name: sdo
+data:
+  description: "StarlingX SDO"
+  sequenced: false
+  chart_group:
+    - sdo
+---
+schema: armada/Manifest/v1
+metadata:
+  schema: metadata/Document/v1
+  name: sdo-manifest
+data:
+  release_prefix: rv
+  chart_groups:
+    - sdo
