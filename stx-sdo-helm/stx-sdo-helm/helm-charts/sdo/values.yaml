@@ -1,0 +1,30 @@
+images:
+  tags:
+    rv: 15201086/rendezvous-service:1.10
+    redisimage: 15201086/redis:050220213WKAgo
+env:
+  rv_var:
+    RV_SIGNATUREVERIFICATION: "true"
+    RV_OPKEYVERIFICATION: "true"
+    RV_TOTOKENEXPIRATIONTIME: "15"
+    RV_OWNERSHIPVOUCHERMAXENTRIES: "10"
+    RV_WAITSECONDSLIMIT: "2419200"
+    REDIS_HOST: "redis"
+    REDIS_PORT: "6379"
+    SSL_TRUST_STORE_PASSWORD: "123456"
+    SSL_KEY_STORE_PASSWORD: "123456"
+
+    # To use Verification Service in the Cloud change RENDEZVOUS_VERIFICATIONSERVICEHOST variable to point to proper address and set PROXY for SDO service if needed
+# Do not set http_proxy and https_proxy if you use local Verification Service
+# Non-production environment cloud verification sevice:(commented for now)re-enable when required
+#RV_VERIFICATIONSERVICEHOST: "https://verify.epid-sbx.trustedservices.intel.com"
+# Production environment cloud verification sevice:
+# RENDEZVOUS_VERIFICATIONSERVICEHOST=https://verify.epid.trustedservices.intel.com:443
+# RENDEZVOUS_VERIFICATIONSERVICEHOST=https://u-verification-service:1180
+# http_proxy=
+# https_proxy=
+
+# Default values for helm.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
