@@ -2,6 +2,7 @@ images:
   tags:
     rv: 15201086/rendezvous-service:1.10
     redisimage: 15201086/redis:050220213WKAgo
+    busyboximage: 15201086/busybox:1.28
 env:
   rv_var:
     RV_SIGNATUREVERIFICATION: "true"

@@ -16,9 +16,11 @@ spec:
       labels:
         app: RV-Service
     spec:
+      imagePullSecrets:
+      - name: registry-local-secret
       initContainers:
       - name: init-redis
-        image: busybox:1.28
+        image: {{ .Values.images.tags.busyboximage }}
         command: ['sh', '-c', "until nslookup redis.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for redis; sleep 2; done"]
       containers:
       - name: u-rendezvous-service

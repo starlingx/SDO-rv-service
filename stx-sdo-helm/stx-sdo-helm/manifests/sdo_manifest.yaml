@@ -6,7 +6,7 @@ metadata:
 data:
   chart_name: sdo
   release: sdo
-  namespace: stx-sdo
+  namespace: kube-system
   source:
     location: http://172.17.0.1:8080/helm_charts/starlingx/sdo-1.0.0.tgz
     subpath: sdo
@@ -16,6 +16,8 @@ data:
     timeout: 1800
   install:
     no_hooks: false
+  values:
+    imagePullSecrets: [{"name": "default-registry-key"}]
   upgrade:
     no_hooks: false
     pre:
