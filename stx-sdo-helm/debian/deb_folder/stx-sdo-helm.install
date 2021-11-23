@@ -1,0 +1,3 @@
+usr/lib/helm/* /usr/lib/helm
+usr/lib/armada/* /usr/lib/armada
+usr/lib/application/* /usr/lib/application

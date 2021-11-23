@@ -1,0 +1,18 @@
+Source: stx-sdo-helm
+Section: libs
+Priority: optional
+Maintainer: StarlingX Developers <starlingx-discuss@lists.starlingx.io>
+Build-Depends: debhelper-compat (= 13),
+ chartmuseum,
+ helm,
+ openstack-helm-infra,
+ procps
+Standards-Version: 4.1.2
+Homepage: https://www.starlingx.io
+
+Package: stx-sdo-helm
+Section: libs
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: StarlingX SDO Application Helm charts
+ A StarlingX SDO Application Helm charts
