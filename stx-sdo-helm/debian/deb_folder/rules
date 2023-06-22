@@ -4,37 +4,26 @@
 
 export ROOT = debian/tmp
 export APP_FOLDER = $(ROOT)/usr/lib/application
-export ARMADA_FOLDER = $(ROOT)/usr/lib/armada
 export HELM_FOLDER = $(ROOT)/usr/lib/helm
-export TOOLKIT_VERSION = 0.2.19
 
 
 %:
 	dh $@
 
 override_dh_auto_build:
-
-	# Stage helm-toolkit in the local repo
-	cp /usr/lib/helm/helm-toolkit-$(TOOLKIT_VERSION).tgz helm-charts/
-
 	# Host a server for the charts
 	chartmuseum --debug --port=8879 --context-path='/charts' --storage="local" --storage-local-rootdir="./helm-charts" &
 	sleep 2
 	helm repo add local http://localhost:8879/charts
-
 	# Create the TGZ file.
 	cd helm-charts && make
-
 	# Terminate the helm chart server.
 	pkill chartmuseum
 
 override_dh_auto_install:
-
 	# helm_folder is created by openstack-helm-infra
 	install -d -m 755 $(APP_FOLDER)
 	install -p -D -m 755 files/metadata.yaml $(APP_FOLDER)
 	install -d -m 755 $(HELM_FOLDER)
 	install -p -D -m 755 helm-charts/*.tgz $(HELM_FOLDER)
-	install -d -m 755 $(ARMADA_FOLDER)
-	install -p -D -m 755 manifests/*.yaml $(ARMADA_FOLDER)
 
