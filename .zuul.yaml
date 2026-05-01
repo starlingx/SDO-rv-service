@@ -6,3 +6,94 @@
     gate:
       jobs:
         - openstack-tox-linters
+    post:
+      jobs:
+        - stx-SDO-rv-service-upload-git-mirror
+
+- job:
+    name: stx-SDO-rv-service-upload-git-mirror
+    parent: upload-git-mirror
+    description: >
+      Mirrors opendev.org/starlingx/SDO-rv-service to
+      github.com/starlingx/SDO-rv-service
+    vars:
+      git_mirror_repository: starlingx/SDO-rv-service
+    secrets:
+      - name: git_mirror_credentials
+        secret: stx-SDO-rv-service-github-secret
+        pass-to-parent: true
+
+- secret:
+    name: stx-SDO-rv-service-github-secret
+    data:
+      ssh_key: !encrypted/pkcs1-oaep
+        - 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
